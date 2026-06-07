@@ -157,9 +157,9 @@ export default function Navbar() {
                           className="relative h-9 w-9 rounded-full hover:ring-2 hover:ring-[#7c9eff] transition-all duration-200"
                         >
                           <Avatar className="h-9 w-9">
-                            <AvatarImage src={user.avatar} alt={user.name} />
+                            <AvatarImage src={user?.avatar} alt={user?.Username} />
                             <AvatarFallback className="bg-[#1f1f1f] text-[#7c9eff]">
-                              {user.name?.charAt(0) || 'U'}
+                              {user?.Username?.charAt(0) || 'U'}
                             </AvatarFallback>
                           </Avatar>
                         </Button>
@@ -169,7 +169,7 @@ export default function Navbar() {
                         align="end"
                       >
                         <DropdownMenuItem asChild>
-                          <Link href={`/profile/${user.username}`} className="flex items-center gap-2 cursor-pointer hover:bg-[#1f1f1f]">
+                          <Link href={`/profile/${user?.Username}`} className="flex items-center gap-2 cursor-pointer hover:bg-[#1f1f1f]">
                             <User className="h-4 w-4" />
                             My Profile
                           </Link>

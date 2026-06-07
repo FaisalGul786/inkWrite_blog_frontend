@@ -25,13 +25,13 @@ const tagColors = {
 
 export default function PostCard({ post }) {
   return (
-    <Link href={`/posts/${post.slug}`}>
+    <Link href={`/posts/${post.id}`}>
       <article className="group bg-[#161616] border border-[#2a2a2a] rounded-xl overflow-hidden hover:bg-[#1a1a1a] hover:shadow-lg hover:shadow-black/20 hover:border-[#3a3a3a] transition-all duration-200 cursor-pointer">
         {/* Cover Image */}
-        {post.coverImage ? (
+        {post.imageUrl ? (
           <div className="aspect-video overflow-hidden">
             <img 
-              src={post.coverImage} 
+              src={post.imageUrl} 
               alt={post.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
@@ -63,28 +63,28 @@ export default function PostCard({ post }) {
 
           {/* Excerpt */}
           <p className="text-sm text-[#6e6e6e] line-clamp-2 mb-4">
-            {post.excerpt}
+            {post.content}
           </p>
 
           {/* Footer */}
           <div className="flex items-center justify-between">
             {/* Author Info */}
             <div className="flex items-center gap-2">
-              <Avatar className="h-7 w-7">
+              {/*<Avatar className="h-7 w-7">
                 <AvatarImage src={post.author.avatar} alt={post.author.name} />
                 <AvatarFallback className="bg-[#1f1f1f] text-[#7c9eff] text-xs">
                   {post.author.name.charAt(0)}
                 </AvatarFallback>
-              </Avatar>
+              </Avatar> **/}
               <div className="flex items-center gap-2 text-xs text-[#6e6e6e]">
-                <span className="text-[#e8e8e8]">{post.author.name}</span>
+                <span className="text-[#e8e8e8]">{post.title}</span>
                 <span>•</span>
                 <span>{formatDate(post.createdAt)}</span>
               </div>
             </div>
 
             {/* Interactions */}
-            <div className="flex items-center gap-3 text-xs text-[#6e6e6e]">
+            {/*<div className="flex items-center gap-3 text-xs text-[#6e6e6e]">
               <div className="flex items-center gap-1 hover:text-[#e07b6a] transition-colors duration-150">
                 <Heart className="h-4 w-4" />
                 <span>{post.likes}</span>
@@ -99,7 +99,7 @@ export default function PostCard({ post }) {
               >
                 <Bookmark className="h-4 w-4" />
               </button>
-            </div>
+            </div> **/}
           </div>
         </div>
       </article>

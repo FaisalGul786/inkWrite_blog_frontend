@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, X, Upload, Loader2 } from 'lucide-react'
 
+
+import{ postsAPI } from "@/lib/api"
 export default function NewPostPage() {
   const router = useRouter()
   const [title, setTitle] = useState('')
@@ -32,7 +34,7 @@ export default function NewPostPage() {
     setTags(tags.filter(t => t !== tagToRemove))
   }
 
-  const handleCoverUpload = (e) => {
+  const handleCoverPreview = (e) => {
     const file = e.target.files?.[0]
     if (file) {
       setCoverImage(file)
@@ -48,6 +50,26 @@ export default function NewPostPage() {
     setCoverImage(null)
     setCoverPreview('')
   }
+  
+  // #### hit api to upload to cloudinary ###
+    
+  const uploadImageCloudinary = async(coverImage) => {
+  	const imageUpload = await postsAPI.uploadImage(coverImage)
+  	
+  	console.log("-----------------")
+  	console.log("")
+  	console.log("url", imageUpload)
+    
+    if( !imageUpload?.url ) {
+    	console.log("no image upload")
+    	
+    	return;
+    }
+    else {
+    	
+    	return imageUpload.url
+    }
+  }
 
   const handleSaveDraft = async () => {
     setSaving(true)
@@ -57,7 +79,8 @@ export default function NewPostPage() {
   }
 
   const handlePublish = async () => {
-    if (!title.trim()) {
+  
+  	if (!title.trim()) {
       alert('Please add a title')
       return
     }
@@ -67,9 +90,22 @@ export default function NewPostPage() {
     }
     
     setPublishing(true)
-    await new Promise(r => setTimeout(r, 1500))
+    const imageUpload = await uploadImageCloudinary(coverImage)
+    if(!imageUpload) {
+    	setPublishing(false)
+    	alert("Image not uploaded")
+    	return;
+    }
+    
+    const createPost = await postsAPI.create({title, content, tags, imageUpload})
+    
+    if(createPost){
+    alert("blog saved ")
+    
     setPublishing(false)
     router.push('/dashboard')
+  }
+    
   }
 
   return (
@@ -193,7 +229,7 @@ export default function NewPostPage() {
                 type="file" 
                 className="hidden" 
                 accept="image/*"
-                onChange={handleCoverUpload}
+                onChange={handleCoverPreview}
               />
             </label>
           )}

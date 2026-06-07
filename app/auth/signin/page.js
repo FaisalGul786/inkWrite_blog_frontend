@@ -8,6 +8,7 @@ import { useAuth } from '@/app/context/AuthContext'
 import { Separator } from '@/components/ui/separator'
 import { Github, Eye, EyeOff, Loader2, Shield } from 'lucide-react'
 import { mockAuthors, mockAdmin } from '@/lib/mockData'
+import {authAPI} from'@/lib/api'
 
 export default function SignInPage() {
   const router = useRouter()
@@ -19,52 +20,36 @@ export default function SignInPage() {
   const [error, setError] = useState('')
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+  	try{
+  		e.preventDefault()
     setLoading(true)
     setError('')
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    // Mock login - in real app, call authAPI.login
-    const mockUser = {
-      ...mockAuthors[0],
-      email: email
+    const res = await authAPI.login({email, password})
+    console.log('response', res)
+    if(res.message) {
+    	alert(res.message)
+    	
+    	setLoading(false)
+    	login(res)
+    	router.push('/dashboard')
+    } else {
+    	alert(res.error)
+    	return
     }
     
-    login(mockUser, 'mock_jwt_token_123')
-    router.push('/dashboard')
-    setLoading(false)
-  }
-
-  const handleAdminLogin = async () => {
-    setLoading(true)
-    setError('')
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 500))
     
-    login(mockAdmin, 'mock_admin_jwt_token_123')
-    router.push('/admin')
-    setLoading(false)
-  }
-
-  const handleDemoLogin = async () => {
-    setLoading(true)
-    setError('')
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 500))
     
-    const mockUser = {
-      ...mockAuthors[0],
-      email: 'sarah@example.com'
+    } catch(error) {
+    	console.log('error ...', error)
+    	alert(error.error)
     }
-    
-    login(mockUser, 'mock_jwt_token_123')
-    router.push('/dashboard')
-    setLoading(false)
   }
+
+  
+  
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] flex items-center justify-center p-4">
@@ -156,49 +141,6 @@ export default function SignInPage() {
               Get started
             </Link>
           </p>
-
-          {/* Divider */}
-          <div className="relative my-8">
-            <Separator className="bg-[#2a2a2a]" />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#161616] px-4 text-xs text-[#6e6e6e]">
-              or
-            </span>
-          </div>
-
-          {/* GitHub Button */}
-          <Button
-            variant="outline"
-            className="w-full border-[#2a2a2a] text-[#e8e8e8] bg-transparent hover:bg-[#1f1f1f] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150"
-          >
-            <Github className="mr-2 h-5 w-5" />
-            Continue with GitHub
-          </Button>
-
-          {/* Demo Login Options */}
-          <div className="mt-6 p-4 bg-[#1a1a2e] border border-[#2a2a3e] rounded-lg">
-            <p className="text-xs text-[#7c9eff] mb-3 text-center">Demo Accounts</p>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={loading}
-                variant="outline"
-                className="flex-1 border-[#2a2a2a] text-[#4ecba8] bg-transparent hover:bg-[#4ecba8]/10 hover:border-[#4ecba8]/30 text-sm"
-              >
-                User Demo
-              </Button>
-              <Button
-                type="button"
-                onClick={handleAdminLogin}
-                disabled={loading}
-                variant="outline"
-                className="flex-1 border-[#2a2a2a] text-[#e8b96a] bg-transparent hover:bg-[#e8b96a]/10 hover:border-[#e8b96a]/30 text-sm"
-              >
-                <Shield className="mr-1.5 h-4 w-4" />
-                Admin Demo
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -4,13 +4,13 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { useAuth } from '@/app/context/AuthContext'
 import { Separator } from '@/components/ui/separator'
-import { Github, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { authAPI } from '../../../lib/api.js'
+import { Alert, AlertDescription } from "../../../components/ui/alert.tsx"
 
 export default function RegisterPage() {
   const router = useRouter()
-  const { login } = useAuth()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,26 +22,19 @@ export default function RegisterPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    // Mock registration - in real app, call authAPI.register
-    const newUser = {
-      id: Date.now().toString(),
-      name,
-      email,
-      username: name.toLowerCase().replace(/\s+/g, ''),
-      avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
-      bio: '',
-      followers: 0,
-      following: 0,
-      postsCount: 0
-    }
-    
-    login(newUser, 'mock_jwt_token_' + Date.now())
-    router.push('/dashboard')
+	
+	const res = await authAPI.register({
+	name, email, password
+	})
+    console.log('register response ', res)
     setLoading(false)
+    if(res.message) {
+    	<Alert>
+  			<AlertDescription>${res.error}</AlertDescription>
+		</Alert>
+		router.push('/auth/signin')
+    }
+
   }
 
   return (
@@ -150,31 +143,6 @@ export default function RegisterPage() {
             <Link href="/auth/signin" className="text-[#7c9eff] hover:underline">
               Sign in
             </Link>
-          </p>
-
-          {/* Divider */}
-          <div className="relative my-8">
-            <Separator className="bg-[#2a2a2a]" />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#161616] px-4 text-xs text-[#6e6e6e]">
-              or
-            </span>
-          </div>
-
-          {/* GitHub Button */}
-          <Button
-            variant="outline"
-            className="w-full border-[#2a2a2a] text-[#e8e8e8] bg-transparent hover:bg-[#1f1f1f] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150"
-          >
-            <Github className="mr-2 h-5 w-5" />
-            Continue with GitHub
-          </Button>
-
-          {/* Terms */}
-          <p className="text-xs text-[#6e6e6e] text-center mt-6">
-            By creating an account, you agree to our{' '}
-            <Link href="#" className="text-[#7c9eff] hover:underline">Terms of Service</Link>
-            {' '}and{' '}
-            <Link href="#" className="text-[#7c9eff] hover:underline">Privacy Policy</Link>
           </p>
         </div>
       </div>

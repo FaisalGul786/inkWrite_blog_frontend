@@ -20,11 +20,11 @@ export function AuthProvider({ children }) {
     setLoading(false)
   }, [])
 
-  const login = (userData, authToken) => {
+  const login = (userData) => {
+  	console.log('___________________')
+  	console.log('user data . . .', userData)
     setUser(userData)
-    setToken(authToken)
-    localStorage.setItem('blog_token', authToken)
-    localStorage.setItem('blog_user', JSON.stringify(userData))
+    
   }
 
   const logout = () => {

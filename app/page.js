@@ -1,25 +1,41 @@
-'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import PostCard from '@/components/PostCard'
 import Pagination from '@/components/Pagination'
-import { mockPosts, mockTags, mockAuthors } from '@/lib/mockData'
+import { mockTags, mockAuthors } from '@/lib/mockData'
 import { ArrowRight, Sparkles } from 'lucide-react'
+import {postsAPI} from "@/lib/api.js";
 
 const POSTS_PER_PAGE = 5
 
-export default function HomePage() {
-  const [currentPage, setCurrentPage] = useState(1)
+async function getPosts(page) {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/v1/posts/pagination?page=${page}&limit=${POSTS_PER_PAGE}`,
+    { cache: 'no-store' }
+  )
+  return res.json() // expects { posts, totalPages }
+}
+
+export default async function HomePage({ searchParams }) {
+  const resolvedParams = await searchParams
+  const page = Number(resolvedParams.page) || 1
+  const { posts, totalPages } = await getPosts(page)
   
-  const totalPages = Math.ceil(mockPosts.length / POSTS_PER_PAGE)
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE
-  const paginatedPosts = mockPosts.slice(startIndex, startIndex + POSTS_PER_PAGE)
+  console.log("posts, totalPages", posts, totalPages)
+  
+  // trending tags
+  const tagsTrending = await postsAPI.getTags();
+  console.log("----> trending tags --->", tagsTrending);
+  
+  // calculating tags upto 4
+  const sortedTags = tagsTrending.tags.slice((a, b) => b.count - a.count).slice(0,5);
+  console.log("trending tags ---", sortedTags);
+
   return (
     <div className="min-h-screen bg-[#0e0e0e]">
-      {/* Hero Section */}
+      {/* Hero */}
       <section className="border-b border-[#2a2a2a]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="max-w-3xl">
@@ -36,18 +52,13 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap gap-4">
               <Link href="/tags">
-                <Button 
-                  className="bg-[#7c9eff] text-[#0e0e0e] hover:bg-[#6b8fee] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 px-6"
-                >
+                <Button className="bg-[#7c9eff] text-[#0e0e0e] hover:bg-[#6b8fee] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 px-6">
                   Start reading
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/dashboard/new">
-                <Button 
-                  variant="outline"
-                  className="border-[#2a2a2a] text-[#e8e8e8] bg-transparent hover:bg-[#1f1f1f] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 px-6"
-                >
+                <Button variant="outline" className="border-[#2a2a2a] text-[#e8e8e8] bg-transparent hover:bg-[#1f1f1f] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 px-6">
                   Start writing
                 </Button>
               </Link>
@@ -59,28 +70,23 @@ export default function HomePage() {
       {/* Main Content */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex flex-col lg:flex-row gap-8">
+
           {/* Posts Feed */}
           <div className="flex-1 lg:w-2/3">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-[#e8e8e8]">Latest Posts</h2>
-              <Link href="/tags" className="text-sm text-[#7c9eff] hover:underline">
-                View all
-              </Link>
+              <Link href="/tags" className="text-sm text-[#7c9eff] hover:underline">View all</Link>
             </div>
+
             <div className="grid gap-6">
-              {paginatedPosts.map((post) => (
+              {posts?.map((post) => (
                 <PostCard key={post.id} post={post} />
               ))}
             </div>
-            
-            {/* Pagination */}
+
             {totalPages > 1 && (
               <div className="mt-8">
-                <Pagination 
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                />
+                <Pagination currentPage={page} totalPages={totalPages} />
               </div>
             )}
           </div>
@@ -88,32 +94,28 @@ export default function HomePage() {
           {/* Sidebar */}
           <aside className="lg:w-1/3">
             <div className="lg:sticky lg:top-24 space-y-8">
-              {/* Trending Tags */}
+
               <div className="bg-[#161616] border border-[#2a2a2a] rounded-xl p-6">
                 <h3 className="text-lg font-semibold text-[#e8e8e8] mb-4">Trending Tags</h3>
                 <div className="flex flex-wrap gap-2">
-                  {mockTags.map((tag) => (
-                    <Link 
-                      key={tag.name}
+                  {sortedTags.map((tag) => (
+                    <Link
+                      key={tag.tag}
                       href={`/tags/${tag.name}`}
                       className="px-3 py-1.5 text-sm border border-[#2a2a2a] rounded-full text-[#6e6e6e] hover:border-[#7c9eff] hover:text-[#7c9eff] hover:bg-[#7c9eff]/5 transition-all duration-200"
                     >
-                      #{tag.name}
+                      #{tag.tag}
                     </Link>
                   ))}
                 </div>
               </div>
 
-              {/* Authors to Follow */}
               <div className="bg-[#161616] border border-[#2a2a2a] rounded-xl p-6">
                 <h3 className="text-lg font-semibold text-[#e8e8e8] mb-4">Authors to Follow</h3>
                 <div className="space-y-4">
                   {mockAuthors.map((author) => (
                     <div key={author.id} className="flex items-center justify-between">
-                      <Link 
-                        href={`/profile/${author.username}`}
-                        className="flex items-center gap-3 group"
-                      >
+                      <Link href={`/profile/${author.username}`} className="flex items-center gap-3 group">
                         <Avatar className="h-10 w-10">
                           <AvatarImage src={author.avatar} alt={author.name} />
                           <AvatarFallback className="bg-[#1f1f1f] text-[#7c9eff]">
@@ -129,11 +131,7 @@ export default function HomePage() {
                           </p>
                         </div>
                       </Link>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-xs border-[#2a2a2a] text-[#7c9eff] bg-transparent hover:bg-[#7c9eff]/10 hover:border-[#7c9eff] transition-all duration-200"
-                      >
+                      <Button variant="outline" size="sm" className="text-xs border-[#2a2a2a] text-[#7c9eff] bg-transparent hover:bg-[#7c9eff]/10 hover:border-[#7c9eff] transition-all duration-200">
                         Follow
                       </Button>
                     </div>
@@ -141,7 +139,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Footer Links */}
               <div className="text-xs text-[#6e6e6e] space-y-2">
                 <div className="flex flex-wrap gap-3">
                   <Link href="#" className="hover:text-[#e8e8e8] transition-colors">About</Link>
@@ -151,8 +148,10 @@ export default function HomePage() {
                 </div>
                 <p>© 2024 inkwell.</p>
               </div>
+
             </div>
           </aside>
+
         </div>
       </section>
     </div>
